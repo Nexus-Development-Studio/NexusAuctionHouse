@@ -11,9 +11,9 @@ import cc.synkdev.nah.manager.*;
 import cc.synkdev.nah.objects.BINAuction;
 import cc.synkdev.nah.objects.ItemSort;
 import cc.synkdev.nah.objects.SortingTypes;
-import cc.synkdev.nexuscore.bukkit.Lang;
-import cc.synkdev.nexuscore.bukkit.NexusUtils;
-import cc.synkdev.nexuscore.components.NexusPlugin;
+import cc.synkdev.nexuscore.bukkit.manager.Lang;
+import cc.synkdev.nexuscore.bukkit.manager.NexusUtils;
+import cc.synkdev.nexuscore.bukkit.objects.NexusPlugin;
 import cc.synkdev.acf.BukkitCommandManager;
 import cc.synkdev.acf.MessageKeys;
 import lombok.Getter;
@@ -258,7 +258,7 @@ public final class NexusAuctionHouse extends JavaPlugin implements NexusPlugin, 
 
     @Override
     public String ver() {
-        return "2.4.8";
+        return "2.4.9-DEV";
     }
 
     @Override
@@ -269,11 +269,6 @@ public final class NexusAuctionHouse extends JavaPlugin implements NexusPlugin, 
     @Override
     public String prefix() {
         return Lang.translate("prefix", this);
-    }
-
-    @Override
-    public String lang() {
-        return "https://synkdev.cc/storage/translations/lang-pld/NexusAuctionHouse/lang-nah.json";
     }
 
     @Override
