@@ -1,19 +1,28 @@
 name: Build and Release
 
 on:
-  push:
-    branches: [ main ]
+  pull_request_target:
+    types: [closed]
+    branches: [main]
 
 permissions:
   contents: write
 
+concurrency:
+  group: build-and-release
+  cancel-in-progress: false
+
 jobs:
   build-and-release:
+    if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.base.ref }}
+          fetch-depth: 0
 
       - name: Set up JDK 25
         uses: actions/setup-java@v4
@@ -22,26 +31,72 @@ jobs:
           java-version: '25'
           cache: maven
 
+      - name: Remove -DEV / -SNAPSHOT suffix
+        id: strip
+        run: |
+          CURRENT=$(mvn -B -q -DforceStdout help:evaluate -Dexpression=project.version)
+          echo "Current version: $CURRENT"
+
+          if [[ ! "$CURRENT" =~ -(DEV|SNAPSHOT)$ ]]; then
+            echo "No suffix, nothing to change"
+            exit 0
+          fi
+          RELEASE="${CURRENT%-*}"
+
+          MAIN_CLASS=$(sed -nE "s/^main:[[:space:]]*[\"']?([A-Za-z0-9_.]+).*/\1/p" src/main/resources/plugin.yml)
+          if [[ -z "$MAIN_CLASS" ]]; then
+            echo "::error::No 'main' field found in plugin.yml"
+            exit 1
+          fi
+
+          JAVA_FILE="src/main/java/${MAIN_CLASS//.//}.java"
+          if ! grep -qF -- "$CURRENT" "$JAVA_FILE"; then
+            echo "::error::$JAVA_FILE is missing or does not contain $CURRENT"
+            exit 1
+          fi
+
+          mvn -B versions:set -DnewVersion="$RELEASE" -DgenerateBackupPoms=false
+          sed -i "s/${CURRENT//./\\.}/$RELEASE/g" "$JAVA_FILE"
+
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "release=$RELEASE" >> "$GITHUB_OUTPUT"
+          echo "java_file=$JAVA_FILE" >> "$GITHUB_OUTPUT"
+
       - name: Build with Maven
         run: mvn -B clean package
+
+      - name: Commit and push the new version
+        if: steps.strip.outputs.changed == 'true'
+        env:
+          RELEASE: ${{ steps.strip.outputs.release }}
+          JAVA_FILE: ${{ steps.strip.outputs.java_file }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pom.xml "$JAVA_FILE"
+          git commit -m "chore: release version $RELEASE"
+          git push
 
       - name: Read version from pom.xml
         id: version
         run: |
-          VERSION=$(mvn -q -DforceStdout help:evaluate -Dexpression=project.version)
+          VERSION=$(mvn -B -q -DforceStdout help:evaluate -Dexpression=project.version)
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "Project version: $VERSION"
 
       - name: Create or update GitHub release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.version.outputs.version }}
+          MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
         run: |
-          VERSION="${{ steps.version.outputs.version }}"
           TAG="${VERSION}"
+          # Includes the version commit, if one was made
+          TARGET_SHA=$(git rev-parse HEAD)
 
           shopt -s nullglob
           FILES=()
-          for f in target/*.jar target/*.war target/*.zip target/*.tar.gz; do
+          for f in target/yguard.log target/*.jar target/*.war target/*.zip target/*.tar.gz; do
             case "$(basename "$f")" in original-*) continue ;; esac
             FILES+=("$f")
           done
@@ -51,22 +106,17 @@ jobs:
             exit 1
           fi
 
-          # Release notes = commit message of the commit that triggered this run
-          git log -1 --pretty=%B "$GITHUB_SHA" > release-notes.md
-
-          PRERELEASE_FLAG=""
-          if [[ "$VERSION" == *-DEV ]]; then
-            PRERELEASE_FLAG="--prerelease"
-          fi
+          # Release notes = message of the PR's merge commit
+          NOTES="$RUNNER_TEMP/release-notes.md"
+          git log -1 --pretty=%B "$MERGE_SHA" > "$NOTES"
 
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "Release $TAG already exists - replacing its assets and notes"
             gh release upload "$TAG" "${FILES[@]}" --clobber
-            gh release edit "$TAG" --notes-file release-notes.md
+            gh release edit "$TAG" --notes-file "$NOTES"
           else
             gh release create "$TAG" "${FILES[@]}" \
-              --target "$GITHUB_SHA" \
+              --target "$TARGET_SHA" \
               --title "Release $VERSION" \
-              --notes-file release-notes.md \
-              $PRERELEASE_FLAG
+              --notes-file "$NOTES"
           fi
