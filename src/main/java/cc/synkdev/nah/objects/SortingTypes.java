@@ -1,7 +1,7 @@
 package cc.synkdev.nah.objects;
 
 import cc.synkdev.nah.NexusAuctionHouse;
-import cc.synkdev.nexuscore.bukkit.Lang;
+import cc.synkdev.nexuscore.bukkit.manager.Lang;
 
 import java.util.List;
 
