@@ -258,7 +258,7 @@ public final class NexusAuctionHouse extends JavaPlugin implements NexusPlugin, 
 
     @Override
     public String ver() {
-        return "2.4.8";
+        return "2.4.9-DEV";
     }
 
     @Override
