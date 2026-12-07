@@ -6,10 +6,30 @@
 
     <groupId>cc.synkdev</groupId>
     <artifactId>NexusAuctionHouse</artifactId>
-    <version>2.4.8</version>
+    <version>2.4.9</version>
     <packaging>jar</packaging>
 
     <name>NexusAuctionHouse</name>
+    <description>The easy auction house plugin you've looked for, and for free!</description>
+    <url>https://github.com/Nexus-Development-Studio/NexusAuctionHouse/</url>
+
+    <licenses>
+        <license>
+            <name>MIT-NRNR License</name>
+            <url>https://raw.githubusercontent.com/Nexus-Development-Studio/NexusAuctionHouse/refs/heads/main/LICENSE</url>
+        </license>
+    </licenses>
+    <developers>
+        <developer>
+            <name>Synk_</name>
+            <email>synk.mc.dev@gmail.com</email>
+        </developer>
+    </developers>
+    <scm>
+        <connection>scm:git:https://github.com/Nexus-Development-Studio/NexusAuctionHouse.git</connection>
+        <developerConnection>scm:git:ssh://git@github.com/Nexus-Development-Studio/NexusAuctionHouse.git</developerConnection>
+        <url>https://github.com/Nexus-Development-Studio/NexusAuctionHouse</url>
+    </scm>
 
     <properties>
         <java.version>25</java.version>
@@ -60,6 +80,82 @@
                     </execution>
                 </executions>
             </plugin>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>flatten-maven-plugin</artifactId>
+                <version>1.9.0</version>
+                <configuration>
+                    <flattenMode>fatjar</flattenMode>
+                    <updatePomFile>true</updatePomFile>
+                    <pomElements>
+                        <name/>
+                        <description/>
+                        <url/>
+                        <developers/>
+                        <scm/>
+                    </pomElements>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>flatten</id>
+                        <phase>process-resources</phase>
+                        <goals><goal>flatten</goal></goals>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
+                <version>3.3.1</version>
+                <executions>
+                    <execution>
+                        <id>sources</id>
+                        <goals><goal>jar-no-fork</goal></goals>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
+                <version>3.12.0</version>
+                <configuration>
+                    <doclint>none</doclint>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>javadoc</id>
+                        <goals><goal>jar</goal></goals>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-gpg-plugin</artifactId>
+                <version>3.2.8</version>
+                <configuration>
+                    <keyname>B7CCF545916A5FF5</keyname>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>sign</id>
+                        <phase>verify</phase>
+                        <goals><goal>sign</goal></goals>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <plugin>
+                <groupId>org.sonatype.central</groupId>
+                <artifactId>central-publishing-maven-plugin</artifactId>
+                <version>0.12.0</version>
+                <extensions>true</extensions>
+                <configuration>
+                    <publishingServerId>central</publishingServerId>
+                </configuration>
+            </plugin>
         </plugins>
         <resources>
             <resource>
@@ -90,9 +186,9 @@
 
     <dependencies>
         <dependency>
-            <groupId>com.github.Nexus-Development-Studio</groupId>
+            <groupId>cc.synkdev</groupId>
             <artifactId>NexusCore</artifactId>
-            <version>2.1.8</version>
+            <version>2.3.0</version>
             <scope>provided</scope>
         </dependency>
 
