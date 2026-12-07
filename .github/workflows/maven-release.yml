@@ -97,6 +97,7 @@ jobs:
           shopt -s nullglob
           FILES=()
           for f in target/yguard.log target/*.jar target/*.war target/*.zip target/*.tar.gz; do
+            [ -f "$f" ] || continue
             case "$(basename "$f")" in original-*) continue ;; esac
             FILES+=("$f")
           done
