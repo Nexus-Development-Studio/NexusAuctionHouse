@@ -186,7 +186,7 @@ public class MainGui {
         if (p.hasPermission("nah.menu.viewseller")) lore.add(Component.text("  "+Util.translate("seller", Util.getName(bA.getSeller()))));
         if (p.hasPermission("nah.menu.viewexpiry")) lore.add(Component.text("  "+Util.translate("expiry", Util.convertSecondsToTime(bA.getExpiry()))));
         lore.add(Component.empty());
-        lore.add(Component.text("  "+Util.translate("buyNow")));
+        lore.add(Component.text(Util.translate("buyNow")));
         if (shulker) {
             lore.add(LegacyComponentSerializer.legacyAmpersand().deserialize(Lang.translate("shulkerMenu", core)));
         }
