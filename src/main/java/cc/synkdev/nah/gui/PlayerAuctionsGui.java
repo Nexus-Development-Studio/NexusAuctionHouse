@@ -17,7 +17,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 public class PlayerAuctionsGui {
@@ -96,7 +95,7 @@ public class PlayerAuctionsGui {
         if (pl.hasPermission("nah.menu.viewseller")) lore.add(Component.text("  "+Util.translate("seller", Util.getName(bA.getSeller()))));
         if (pl.hasPermission("nah.menu.viewexpiry")) lore.add(Component.text("  "+Util.translate("expiry", Util.convertSecondsToTime(bA.getExpiry()))));
         lore.add(Component.empty());
-        lore.add(Component.text("  "+Util.translate("buyNow")));
+        lore.add(Component.text(Util.translate("buyNow")));
         if (shulker) {
             lore.add(LegacyComponentSerializer.legacyAmpersand().deserialize(Lang.translate("shulkerMenu", core)));
         }
