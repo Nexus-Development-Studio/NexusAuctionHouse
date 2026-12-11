@@ -81,6 +81,12 @@ permissions:
   nah.manage.unlist.own:
     description: "Unlist your own auctions"
     default: true
+  nah.menu.viewseller:
+    description: "Allow the player to see the seller of an auction"
+    default: true
+  nah.menu.viewexpiry:
+    description: "Allow the player to see the expiry date of an auction"
+    default: true
   nah.pricelimit.bypass:
     description: "Bypass the price limit"
     default: op

@@ -80,18 +80,23 @@ public class PlayerAuctionsGui {
         for (int i = min; i < max; i++) {
             if (contents.size() > i) {
                 BINAuction bA = contents.get(i);
-                gui.setItem(i - min, buyableItem(bA, p.hasPermission("nah.menu.manage"), bA.getSeller().equals(p.getUniqueId())));
+                gui.setItem(i - min, buyableItem(bA, p.hasPermission("nah.menu.manage"), bA.getSeller().equals(p.getUniqueId()), p));
             }
         }
     }
-    GuiItem buyableItem(BINAuction bA, Boolean staff, Boolean self) {
+    GuiItem buyableItem(BINAuction bA, Boolean staff, Boolean self, Player pl) {
         ItemStack copy = bA.getItem().clone();
         boolean shulker = copy.getType().name().contains("SHULKER_BOX");
         List<Component> lore = new ArrayList<>();
         if (!shulker) {
             lore.addAll(Util.loreToComps(bA.getItem()));
         }
-        lore.addAll(Arrays.asList(LegacyComponentSerializer.legacyAmpersand().deserialize(""), LegacyComponentSerializer.legacyAmpersand().deserialize("  "+Lang.translate("price", core, Long.toString(bA.getPrice()))), LegacyComponentSerializer.legacyAmpersand().deserialize("  "+Lang.translate("seller", core, Util.getName(bA.getSeller()))), LegacyComponentSerializer.legacyAmpersand().deserialize("  "+Lang.translate("expiry", core, Util.convertSecondsToTime(bA.getExpiry()))), LegacyComponentSerializer.legacyAmpersand().deserialize(""), LegacyComponentSerializer.legacyAmpersand().deserialize(Lang.translate("buyNow", core))));
+        lore.add(Component.empty());
+        lore.add(Component.text("  "+Util.translate("price", Long.toString(bA.getPrice()))));
+        if (pl.hasPermission("nah.menu.viewseller")) lore.add(Component.text("  "+Util.translate("seller", Util.getName(bA.getSeller()))));
+        if (pl.hasPermission("nah.menu.viewexpiry")) lore.add(Component.text("  "+Util.translate("expiry", Util.convertSecondsToTime(bA.getExpiry()))));
+        lore.add(Component.empty());
+        lore.add(Component.text("  "+Util.translate("buyNow")));
         if (shulker) {
             lore.add(LegacyComponentSerializer.legacyAmpersand().deserialize(Lang.translate("shulkerMenu", core)));
         }
