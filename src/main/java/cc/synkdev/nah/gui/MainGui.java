@@ -181,7 +181,12 @@ public class MainGui {
         if (!shulker) {
             lore.addAll(Util.loreToComps(bA.getItem()));
         }
-        lore.addAll(Arrays.asList(LegacyComponentSerializer.legacyAmpersand().deserialize(""), LegacyComponentSerializer.legacyAmpersand().deserialize("  "+Lang.translate("price", core, Long.toString(bA.getPrice()))), LegacyComponentSerializer.legacyAmpersand().deserialize("  "+Lang.translate("seller", core, Util.getName(bA.getSeller()))), LegacyComponentSerializer.legacyAmpersand().deserialize("  "+Lang.translate("expiry", core, Util.convertSecondsToTime(bA.getExpiry()))), LegacyComponentSerializer.legacyAmpersand().deserialize(""), LegacyComponentSerializer.legacyAmpersand().deserialize(Lang.translate("buyNow", core))));
+        lore.add(Component.empty());
+        lore.add(Component.text("  "+Util.translate("price", Long.toString(bA.getPrice()))));
+        if (p.hasPermission("nah.menu.viewseller")) lore.add(Component.text("  "+Util.translate("seller", Util.getName(bA.getSeller()))));
+        if (p.hasPermission("nah.menu.viewexpiry")) lore.add(Component.text("  "+Util.translate("expiry", Util.convertSecondsToTime(bA.getExpiry()))));
+        lore.add(Component.empty());
+        lore.add(Component.text(Util.translate("buyNow")));
         if (shulker) {
             lore.add(LegacyComponentSerializer.legacyAmpersand().deserialize(Lang.translate("shulkerMenu", core)));
         }
